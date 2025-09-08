@@ -144,7 +144,7 @@ export class TgwExplorationStack extends cdk.Stack {
 
     const hostA = new Instance(this, "HostA", {
       vpc: vpcA,
-      vpcSubnets: { subnets: isoA.subnets }, 
+      vpcSubnets: { subnets: isoA.subnets },
       instanceType: new InstanceType("t3.micro"),
       machineImage: MachineImage.latestAmazonLinux2023(),
       securityGroup: sgA,
