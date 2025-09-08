@@ -94,7 +94,6 @@ export class TgwExplorationStack extends cdk.Stack {
       route.addDependency(attachmentB);
     }
 
-    // 1) Systems Manager interface endpoints (private access to SSM)
     for (const [vpc, sel, label] of [
       [vpcA, isoA, "A"],
       [vpcB, isoB, "B"],
@@ -112,7 +111,7 @@ export class TgwExplorationStack extends cdk.Stack {
         subnets: { subnets: sel.subnets },
       });
     }
-    // 2) Security groups: allow 8080 + ICMP only from the peer VPC CIDR
+
     const sgA = new SecurityGroup(this, "SgHostA", {
       vpc: vpcA,
       allowAllOutbound: true,
@@ -143,14 +142,13 @@ export class TgwExplorationStack extends cdk.Stack {
       "ICMP from VPC A",
     );
 
-    // 3) Two small test instances with SSM session permissions
     const hostA = new Instance(this, "HostA", {
       vpc: vpcA,
       vpcSubnets: { subnets: isoA.subnets }, // your isolated AZ selection
       instanceType: new InstanceType("t3.micro"),
       machineImage: MachineImage.latestAmazonLinux2023(),
       securityGroup: sgA,
-      ssmSessionPermissions: true, // attaches AmazonSSMManagedInstanceCore
+      ssmSessionPermissions: true,
     });
 
     const hostB = new Instance(this, "HostB", {
@@ -162,7 +160,6 @@ export class TgwExplorationStack extends cdk.Stack {
       ssmSessionPermissions: true,
     });
 
-    // 4) Start a tiny HTTP server on port 8080 (no package installs required)
     hostA.addUserData(
       "echo 'hello from VPC A' > /home/ec2-user/index.html",
       "nohup python3 -m http.server 8080 --directory /home/ec2-user >/var/log/httpA.log 2>&1 &",
@@ -172,7 +169,6 @@ export class TgwExplorationStack extends cdk.Stack {
       "nohup python3 -m http.server 8080 --directory /home/ec2-user >/var/log/httpB.log 2>&1 &",
     );
 
-    // 5) Outputs
     new cdk.CfnOutput(this, "HostA-PrivateIp", {
       value: hostA.instancePrivateIp,
     });
